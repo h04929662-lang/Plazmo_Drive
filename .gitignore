@@ -7,3 +7,7 @@ untitled/
 # Configuracion local de PostgreSQL
 backend/.env
 backend/*.properties
+
+# Respaldos y archivos locales
+docs/respaldos/
+*.iml
