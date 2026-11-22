@@ -1,13 +1,17 @@
-backend/target/
-backend/*.jar
-*.log
+﻿# IDE
 .idea/
+*.iml
+.vscode/
+
+# Compilados, logs y servidor del backend
+backend/target/
+backend/*.log
+backend/payara-log.txt*
+backend/payara-micro.jar
+
+# Proyecto de prueba vacío
 untitled/
 
-# Configuracion local de PostgreSQL
-backend/.env
-backend/*.properties
-
-# Respaldos y archivos locales
-docs/respaldos/
-*.iml
+# Sistema
+Thumbs.db
+node_modules/
