@@ -19,19 +19,21 @@
 
     <form id="formulario">
         <label for="nombres">Nombres</label>
-        <input type="text" id="nombres" required>
+        <input type="text" id="nombres" maxlength="255" required>
 
         <label for="apellidos">Apellidos</label>
-        <input type="text" id="apellidos" required>
+        <input type="text" id="apellidos" maxlength="255" required>
 
         <label for="cedula">Cédula</label>
-        <input type="text" id="cedula" required>
+        <input type="text" id="cedula" inputmode="numeric" pattern="[0-9]+"
+               maxlength="255" required>
 
         <label for="fechaNacimiento">Fecha de nacimiento</label>
         <input type="date" id="fechaNacimiento" required>
 
         <label for="password">Nueva contraseña (opcional)</label>
         <input type="password" id="password"
+               maxlength="255"
                placeholder="Dejar vacío para conservar la actual">
 
         <button type="submit">Guardar cambios</button>
@@ -52,6 +54,10 @@ const API = "http://127.0.0.1:8081/plazmodrive/api";
 const id = new URLSearchParams(window.location.search).get("id");
 const formulario = document.getElementById("formulario");
 const mensaje = document.getElementById("mensaje");
+const fechaNacimientoInput = document.getElementById("fechaNacimiento");
+const hoy = new Date();
+fechaNacimientoInput.max = new Date(hoy.getTime() - hoy.getTimezoneOffset() * 60000)
+    .toISOString().slice(0, 10);
 
 // Consulta los datos actuales del usuario.
 async function cargarUsuario() {
@@ -96,6 +102,24 @@ formulario.addEventListener("submit", async function(evento) {
     };
 
     const password = document.getElementById("password").value;
+
+    if (!datos.nombres || !datos.apellidos || !datos.cedula || !datos.fechaNacimiento) {
+        mensaje.textContent = "Complete todos los campos obligatorios.";
+        return;
+    }
+    if (!/^[0-9]+$/.test(datos.cedula)) {
+        mensaje.textContent = "La cédula solo puede contener números.";
+        return;
+    }
+    if (datos.fechaNacimiento > fechaNacimientoInput.max) {
+        mensaje.textContent = "La fecha de nacimiento no puede ser futura.";
+        return;
+    }
+    if ([datos.nombres, datos.apellidos, datos.cedula].some(valor => valor.length > 255)
+            || password.length > 255) {
+        mensaje.textContent = "Los campos superan la longitud máxima permitida.";
+        return;
+    }
 
     if (password.trim()) {
         datos.password = password;

@@ -1,0 +1,14 @@
+modulo,caso,cedula,nombres,apellidos,fechaNacimiento,password,placa,marca,modelo,color,tipo,anio,estado,fechaInicio,fechaFin,usuarioId,vehiculoId
+usuarios,usuario-valido,900000001,Prueba,Usuario QA,2000-05-15,{{qaPassword}},,,,,,,,,,,
+usuarios,usuario-segundo,900000002,Segundo,Usuario QA,1998-08-20,{{qaPassword}},,,,,,,,,,,
+usuarios,cedula-duplicada,900000001,,,,,,,,,,,,,,,
+usuarios,cedula-no-numerica,90A000001,,,,,,,,,,,,,,,
+usuarios,fecha-nacimiento-futura,900000003,Prueba,Fecha,2099-01-01,ClaveQA2026,,,,,,,,,,,
+vehiculos,vehiculo-valido,,,,,,QAA101,Toyota,Corolla,Blanco,Automóvil,2025,DISPONIBLE,,,,
+vehiculos,vehiculo-segundo,,,,,,QAA102,Suzuki,Swift,Negro,Automóvil,2024,DISPONIBLE,,,,
+vehiculos,placa-duplicada,,,,,,QAA101,Toyota,Corolla,Blanco,Automóvil,2025,DISPONIBLE,,,,
+vehiculos,anio-invalido,,,,,,QAA103,Toyota,Yaris,Gris,Automóvil,1899,DISPONIBLE,,,,
+reservas,reserva-valida,,,,,,,,,,,,,,2026-12-20,2026-12-22,{{usuarioId}},{{vehiculoId}}
+reservas,reserva-cruce,,,,,,,,,,,,,,2026-12-21,2026-12-23,{{usuarioId}},{{vehiculoId}}
+reservas,reserva-fechas-invertidas,,,,,,,,,,,,,,2026-12-23,2026-12-20,{{usuarioId}},{{vehiculoId}}
+reservas,reserva-un-dia,,,,,,,,,,,,,,2026-12-20,2026-12-20,{{usuarioId}},{{vehiculoId}}

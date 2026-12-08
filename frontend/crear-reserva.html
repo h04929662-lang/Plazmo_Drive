@@ -16,16 +16,16 @@
     <h2>Datos de la Reserva</h2>
 
     <label>Cliente</label>
-    <select id="cliente"></select>
+    <select id="cliente" required></select>
 
     <label>Vehículo</label>
-    <select id="vehiculo"></select>
+    <select id="vehiculo" required></select>
 
     <label>Fecha de Inicio</label>
-    <input type="date" id="fechaInicio">
+    <input type="date" id="fechaInicio" required>
 
     <label>Fecha de Fin</label>
-    <input type="date" id="fechaFin">
+    <input type="date" id="fechaFin" required>
 
     <button onclick="confirmarReserva()">Confirmar Reserva</button>
     <button onclick="window.location.href='home.html'">Volver</button>
@@ -35,6 +35,15 @@
 
 <script>
 const API = "http://127.0.0.1:8081/plazmodrive/api";
+const fechaInicioInput = document.getElementById("fechaInicio");
+const fechaFinInput = document.getElementById("fechaFin");
+
+fechaInicioInput.addEventListener("change", function() {
+    fechaFinInput.min = fechaInicioInput.value;
+    if (fechaFinInput.value && fechaFinInput.value < fechaInicioInput.value) {
+        fechaFinInput.value = "";
+    }
+});
 
 function opcion(valor, texto) {
     const o = document.createElement("option");
@@ -80,6 +89,10 @@ async function confirmarReserva() {
 
     if (!usuarioId || !vehiculoId || !fechaInicio || !fechaFin) {
         mensaje.textContent = "Por favor, complete todos los campos.";
+        return;
+    }
+    if (fechaFin < fechaInicio) {
+        mensaje.textContent = "La fecha final no puede ser anterior a la inicial.";
         return;
     }
 

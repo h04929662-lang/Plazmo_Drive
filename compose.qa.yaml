@@ -1,0 +1,36 @@
+name: ${QA_COMPOSE_PROJECT:?Set a unique QA_COMPOSE_PROJECT}
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: plazmodrive
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${PLAZMODRIVE_DB_PASSWORD:?Set a QA-only PLAZMODRIVE_DB_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d plazmodrive"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    ports:
+      - "127.0.0.1:${QA_APP_PORT:-18081}:8081"
+    volumes:
+      - plazmodrive-qa-data:/var/lib/postgresql/data
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    network_mode: "service:postgres"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PLAZMODRIVE_DB_PASSWORD: ${PLAZMODRIVE_DB_PASSWORD:?Set a QA-only PLAZMODRIVE_DB_PASSWORD}
+    restart: "no"
+
+volumes:
+  plazmodrive-qa-data:
+    name: ${QA_VOLUME_NAME:?Set a unique QA_VOLUME_NAME}

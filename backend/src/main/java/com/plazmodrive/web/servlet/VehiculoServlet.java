@@ -1,6 +1,7 @@
 package com.plazmodrive.web.servlet;
 
 import com.plazmodrive.api.model.Vehiculo;
+import com.plazmodrive.api.util.InputValidation;
 import com.plazmodrive.web.service.VehiculoWebService;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
@@ -84,6 +85,11 @@ public class VehiculoServlet extends HttpServlet {
                 return;
             }
         }
+        if (!InputValidation.isValidVehicleYear(vehiculo.getAnio())) {
+            request.setAttribute("error", "El año debe estar entre 1900 y 2100.");
+            doGet(request, response);
+            return;
+        }
 
         try {
             vehiculoService.registrar(vehiculo);
@@ -92,6 +98,9 @@ public class VehiculoServlet extends HttpServlet {
             response.sendRedirect(
                     request.getContextPath() + "/web/vehiculos?registrado=1"
             );
+        } catch (IllegalArgumentException e) {
+            request.setAttribute("error", e.getMessage());
+            doGet(request, response);
         } catch (Exception e) {
             getServletContext().log("Error al registrar vehículo", e);
             request.setAttribute("error",

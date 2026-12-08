@@ -1,0 +1,300 @@
+{
+  "info": {
+    "_postman_id": "fda1be5f-66e3-4c0e-9421-24a81b7f1d3d",
+    "name": "PLAZMO DRIVE - Servicios REST",
+    "description": "Colección para pruebas REST. Las escrituras están bloqueadas por defecto; habilitarlas solo tras confirmar una base de pruebas aislada.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8081/plazmodrive/api",
+      "type": "string"
+    },
+    {
+      "key": "usuarioId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "vehiculoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reservaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "qaCedula",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "qaPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "qaPlaca",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "testDatabaseConfirmed",
+      "value": "false",
+      "type": "string"
+    },
+    {
+      "key": "allowDelete",
+      "value": "false",
+      "type": "string"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const method = pm.request.method.toUpperCase();",
+          "const isLogin = pm.info.requestName === 'POST - Inicio de sesión';",
+          "const isMutation = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) && !isLogin;",
+          "let blocked = false;",
+          "if (isMutation && pm.collectionVariables.get('testDatabaseConfirmed') !== 'true') {",
+          "  console.error('Solicitud bloqueada: confirma primero que el backend apunta a una base de pruebas aislada.');",
+          "  blocked = true;",
+          "}",
+          "if (method === 'DELETE' && pm.collectionVariables.get('allowDelete') !== 'true') {",
+          "  console.error('Solicitud DELETE bloqueada: habilítala explícitamente solo para datos desechables.');",
+          "  blocked = true;",
+          "}",
+          "const idVariables = {",
+          "  'GET - Consultar usuario': 'usuarioId',",
+          "  'PUT - Actualizar usuario': 'usuarioId',",
+          "  'DELETE - Eliminar usuario': 'usuarioId',",
+          "  'GET - Consultar vehículo': 'vehiculoId',",
+          "  'PUT - Actualizar vehículo': 'vehiculoId',",
+          "  'DELETE - Eliminar vehículo': 'vehiculoId',",
+          "  'GET - Filtrar reservas por usuario': 'usuarioId',",
+          "  'GET - Consultar reserva': 'reservaId',",
+          "  'PUT - Cancelar reserva': 'reservaId'",
+          "};",
+          "const requiredId = idVariables[pm.info.requestName];",
+          "if (requiredId && !pm.collectionVariables.get(requiredId)) {",
+          "  console.error('Configura el ID de prueba requerido: ' + requiredId);",
+          "  blocked = true;",
+          "}",
+          "if (pm.info.requestName === 'POST - Crear usuario' && (!pm.collectionVariables.get('qaCedula') || !pm.collectionVariables.get('qaPassword'))) {",
+          "  console.error('Configura qaCedula y qaPassword con datos exclusivos de prueba.');",
+          "  blocked = true;",
+          "}",
+          "if (pm.info.requestName === 'POST - Crear vehículo' && !pm.collectionVariables.get('qaPlaca')) {",
+          "  console.error('Configura qaPlaca con una placa exclusiva de prueba.');",
+          "  blocked = true;",
+          "}",
+          "if (pm.info.requestName === 'POST - Crear reserva' && (!pm.collectionVariables.get('usuarioId') || !pm.collectionVariables.get('vehiculoId'))) {",
+          "  console.error('Configura usuarioId y vehiculoId con registros exclusivos de prueba.');",
+          "  blocked = true;",
+          "}",
+          "if (isLogin && (!pm.collectionVariables.get('qaCedula') || !pm.collectionVariables.get('qaPassword'))) {",
+          "  console.error('Configura credenciales de prueba en las variables qaCedula y qaPassword.');",
+          "  blocked = true;",
+          "}",
+          "if (blocked) pm.execution.skipRequest();"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const expectedStatuses = {",
+          "  'POST - Inicio de sesión': 200,",
+          "  'GET - Listar usuarios': 200,",
+          "  'GET - Consultar usuario': 200,",
+          "  'POST - Crear usuario': 201,",
+          "  'PUT - Actualizar usuario': 200,",
+          "  'DELETE - Eliminar usuario': 204,",
+          "  'GET - Listar vehículos': 200,",
+          "  'GET - Consultar vehículo': 200,",
+          "  'POST - Crear vehículo': 201,",
+          "  'PUT - Actualizar vehículo': 200,",
+          "  'DELETE - Eliminar vehículo': 204,",
+          "  'GET - Listar reservas': 200,",
+          "  'GET - Filtrar reservas por usuario': 200,",
+          "  'GET - Consultar reserva': 200,",
+          "  'POST - Crear reserva': 201,",
+          "  'PUT - Cancelar reserva': 200,",
+          "  'GET - Consultar resumen': 200",
+          "};",
+          "const expected = expectedStatuses[pm.info.requestName];",
+          "if (expected !== undefined) {",
+          "  pm.test('Código HTTP esperado: ' + expected, function () {",
+          "    pm.response.to.have.status(expected);",
+          "  });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Autenticación",
+      "item": [
+        {
+          "name": "POST - Inicio de sesión",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cedula\": \"{{qaCedula}}\",\n  \"password\": \"{{qaPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Usuarios",
+      "item": [
+        {
+          "name": "GET - Listar usuarios",
+          "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/usuarios"}
+        },
+        {
+          "name": "GET - Consultar usuario",
+          "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/usuarios/{{usuarioId}}"}
+        },
+        {
+          "name": "POST - Crear usuario",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Prueba\",\n  \"apellidos\": \"Usuario QA\",\n  \"cedula\": \"{{qaCedula}}\",\n  \"fechaNacimiento\": \"2000-05-15\",\n  \"password\": \"{{qaPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/usuarios"
+          }
+        },
+        {
+          "name": "PUT - Actualizar usuario",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Usuario\",\n  \"apellidos\": \"Actualizado QA\",\n  \"rol\": \"USUARIO\"\n}"
+            },
+            "url": "{{baseUrl}}/usuarios/{{usuarioId}}"
+          }
+        },
+        {
+          "name": "DELETE - Eliminar usuario",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Ejecutar solo sobre una base de pruebas y con autorización.",
+            "url": "{{baseUrl}}/usuarios/{{usuarioId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vehículos",
+      "item": [
+        {
+          "name": "GET - Listar vehículos",
+          "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/vehiculos"}
+        },
+        {
+          "name": "GET - Consultar vehículo",
+          "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/vehiculos/{{vehiculoId}}"}
+        },
+        {
+          "name": "POST - Crear vehículo",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"placa\": \"{{qaPlaca}}\",\n  \"marca\": \"Toyota\",\n  \"modelo\": \"Corolla\",\n  \"color\": \"Blanco\",\n  \"tipo\": \"Automóvil\",\n  \"anio\": 2025,\n  \"estado\": \"DISPONIBLE\"\n}"
+            },
+            "url": "{{baseUrl}}/vehiculos"
+          }
+        },
+        {
+          "name": "PUT - Actualizar vehículo",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"color\": \"Gris\",\n  \"estado\": \"DISPONIBLE\"\n}"
+            },
+            "url": "{{baseUrl}}/vehiculos/{{vehiculoId}}"
+          }
+        },
+        {
+          "name": "DELETE - Eliminar vehículo",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Ejecutar solo sobre una base de pruebas y con autorización.",
+            "url": "{{baseUrl}}/vehiculos/{{vehiculoId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reservas",
+      "item": [
+        {
+          "name": "GET - Listar reservas",
+          "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/reservas"}
+        },
+        {
+          "name": "GET - Filtrar reservas por usuario",
+          "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/reservas?usuarioId={{usuarioId}}"}
+        },
+        {
+          "name": "GET - Consultar reserva",
+          "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/reservas/{{reservaId}}"}
+        },
+        {
+          "name": "POST - Crear reserva",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": {{usuarioId}},\n  \"vehiculoId\": {{vehiculoId}},\n  \"fechaInicio\": \"2026-12-20\",\n  \"fechaFin\": \"2026-12-22\"\n}"
+            },
+            "url": "{{baseUrl}}/reservas"
+          }
+        },
+        {
+          "name": "PUT - Cancelar reserva",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/reservas/{{reservaId}}/cancelar"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reportes",
+      "item": [
+        {
+          "name": "GET - Consultar resumen",
+          "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/reportes"}
+        }
+      ]
+    }
+  ]
+}

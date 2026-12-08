@@ -3,6 +3,7 @@ package com.plazmodrive.api.resource;
 import com.plazmodrive.api.model.Reserva;
 import com.plazmodrive.api.model.Usuario;
 import com.plazmodrive.api.model.Vehiculo;
+import com.plazmodrive.api.util.InputValidation;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -47,7 +48,7 @@ public class ReservaResource {
         if (dto == null || dto.usuarioId == null || dto.vehiculoId == null
                 || dto.fechaInicio == null || dto.fechaFin == null)
             return Response.status(400).entity(Map.of("error", "usuarioId, vehiculoId, fechaInicio y fechaFin son obligatorios")).build();
-        if (dto.fechaFin.isBefore(dto.fechaInicio))
+        if (!InputValidation.isValidReservationRange(dto.fechaInicio, dto.fechaFin))
             return Response.status(400).entity(Map.of("error", "La fecha final no puede ser anterior a la inicial")).build();
         Usuario u = em.find(Usuario.class, dto.usuarioId);
         Vehiculo v = em.find(Vehiculo.class, dto.vehiculoId);

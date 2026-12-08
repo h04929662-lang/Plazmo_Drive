@@ -1,6 +1,7 @@
 package com.plazmodrive.api.resource;
 
 import com.plazmodrive.api.model.Usuario;
+import com.plazmodrive.api.util.InputValidation;
 import com.plazmodrive.api.util.PasswordUtil;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
@@ -43,6 +44,14 @@ public class UsuarioResource {
                 || dto.fechaNacimiento == null || vacio(dto.password))
             return Response.status(400).entity(Map.of("error", "Complete todos los campos")).build();
         String cedula = dto.cedula.trim();
+        if (!InputValidation.isDigits(cedula))
+            return Response.status(400).entity(Map.of("error", "La cédula solo puede contener números")).build();
+        if (!InputValidation.isValidBirthDate(dto.fechaNacimiento))
+            return Response.status(400).entity(Map.of("error", "La fecha de nacimiento no puede ser futura")).build();
+        if (!InputValidation.fitsTextLimit(dto.nombres) || !InputValidation.fitsTextLimit(dto.apellidos)
+                || !InputValidation.fitsTextLimit(cedula) || !InputValidation.fitsTextLimit(dto.password)) {
+            return Response.status(400).entity(Map.of("error", "Los campos superan la longitud máxima permitida")).build();
+        }
         long existe = em.createQuery("SELECT COUNT(u) FROM Usuario u WHERE u.cedula = :c", Long.class)
                 .setParameter("c", cedula).getSingleResult();
         if (existe > 0)
@@ -60,8 +69,29 @@ public class UsuarioResource {
 
     @PUT @Path("/{id}")
     public Response editar(@PathParam("id") Long id, UsuarioDto dto) {
+        if (dto == null) return Response.status(400).build();
         Usuario u = em.find(Usuario.class, id);
         if (u == null) return Response.status(404).build();
+        if (!vacio(dto.cedula) && !InputValidation.isDigits(dto.cedula.trim()))
+            return Response.status(400).entity(Map.of("error", "La cédula solo puede contener números")).build();
+        if (dto.fechaNacimiento != null && !InputValidation.isValidBirthDate(dto.fechaNacimiento))
+            return Response.status(400).entity(Map.of("error", "La fecha de nacimiento no puede ser futura")).build();
+        if (!InputValidation.fitsTextLimit(dto.nombres) || !InputValidation.fitsTextLimit(dto.apellidos)
+                || !InputValidation.fitsTextLimit(dto.cedula) || !InputValidation.fitsTextLimit(dto.password)
+                || !InputValidation.fitsTextLimit(dto.rol)) {
+            return Response.status(400).entity(Map.of("error", "Los campos superan la longitud máxima permitida")).build();
+        }
+        if (!vacio(dto.cedula)) {
+            String cedula = dto.cedula.trim();
+            long existe = em.createQuery(
+                            "SELECT COUNT(u) FROM Usuario u WHERE u.cedula = :c AND u.id <> :id",
+                            Long.class)
+                    .setParameter("c", cedula)
+                    .setParameter("id", id)
+                    .getSingleResult();
+            if (existe > 0)
+                return Response.status(409).entity(Map.of("error", "Ya existe un usuario con esa cédula")).build();
+        }
         if (!vacio(dto.nombres)) u.setNombres(dto.nombres.trim());
         if (!vacio(dto.apellidos)) u.setApellidos(dto.apellidos.trim());
         if (!vacio(dto.cedula)) u.setCedula(dto.cedula.trim());

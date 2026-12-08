@@ -21,15 +21,16 @@
 
     <h2>Registro de Usuario</h2>
 
-    <input type="text" id="nombres" placeholder="Nombres">
+    <input type="text" id="nombres" placeholder="Nombres" maxlength="255" required>
 
-    <input type="text" id="apellidos" placeholder="Apellidos">
+    <input type="text" id="apellidos" placeholder="Apellidos" maxlength="255" required>
 
-    <input type="number" id="cedula" placeholder="Cédula">
+    <input type="text" id="cedula" placeholder="Cédula" inputmode="numeric"
+           pattern="[0-9]+" maxlength="255" required>
 
-    <input type="date" id="fechaNacimiento">
+    <input type="date" id="fechaNacimiento" required>
 
-    <input type="password" id="password" placeholder="Contraseña">
+    <input type="password" id="password" placeholder="Contraseña" maxlength="255" required>
 
     <button onclick="guardarRegistro()">Guardar</button>
     <button onclick="window.location.href='login.html'">Volver</button>
@@ -40,6 +41,10 @@
 
 <script>
 const API = "http://127.0.0.1:8081/plazmodrive/api";
+const fechaNacimientoInput = document.getElementById("fechaNacimiento");
+const hoy = new Date();
+fechaNacimientoInput.max = new Date(hoy.getTime() - hoy.getTimezoneOffset() * 60000)
+    .toISOString().slice(0, 10);
 
 async function guardarRegistro() {
     const nombres = document.getElementById("nombres").value.trim();
@@ -51,6 +56,18 @@ async function guardarRegistro() {
 
     if (nombres === "" || apellidos === "" || cedula === "" || fecha === "" || password === "") {
         mensaje.textContent = "Por favor, complete todos los campos.";
+        return;
+    }
+    if (!/^[0-9]+$/.test(cedula)) {
+        mensaje.textContent = "La cédula solo puede contener números.";
+        return;
+    }
+    if (fecha > fechaNacimientoInput.max) {
+        mensaje.textContent = "La fecha de nacimiento no puede ser futura.";
+        return;
+    }
+    if ([nombres, apellidos, cedula, password].some(valor => valor.length > 255)) {
+        mensaje.textContent = "Los campos superan la longitud máxima permitida.";
         return;
     }
 

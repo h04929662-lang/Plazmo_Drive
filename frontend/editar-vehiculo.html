@@ -19,19 +19,19 @@
 
     <form id="formulario">
         <label for="marca">Marca</label>
-        <input type="text" id="marca" required>
+        <input type="text" id="marca" maxlength="255" required>
 
         <label for="modelo">Modelo</label>
-        <input type="text" id="modelo" required>
+        <input type="text" id="modelo" maxlength="255" required>
 
         <label for="placa">Placa</label>
-        <input type="text" id="placa" required>
+        <input type="text" id="placa" maxlength="255" required>
 
         <label for="color">Color</label>
-        <input type="text" id="color">
+        <input type="text" id="color" maxlength="255">
 
         <label for="tipo">Tipo de vehículo</label>
-        <input type="text" id="tipo">
+        <input type="text" id="tipo" maxlength="255">
 
         <label for="anio">Año</label>
         <input type="number" id="anio" min="1900" max="2100">
@@ -109,6 +109,20 @@ formulario.addEventListener("submit", async function(evento) {
             : null,
         estado: document.getElementById("estado").value
     };
+
+    if (!datos.marca || !datos.modelo || !datos.placa) {
+        mensaje.textContent = "Marca, modelo y placa son obligatorios.";
+        return;
+    }
+    if (datos.anio !== null && (datos.anio < 1900 || datos.anio > 2100)) {
+        mensaje.textContent = "El año debe estar entre 1900 y 2100.";
+        return;
+    }
+    if ([datos.marca, datos.modelo, datos.placa, datos.color, datos.tipo]
+            .some(valor => valor.length > 255)) {
+        mensaje.textContent = "Los campos superan la longitud máxima permitida.";
+        return;
+    }
 
     try {
         const respuesta = await fetch(

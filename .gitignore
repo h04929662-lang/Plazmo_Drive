@@ -15,3 +15,27 @@ untitled/
 # Sistema
 Thumbs.db
 node_modules/
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# Bases de datos y copias locales
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.backup
+
+# Archivos temporales
+*.tmp
+*.bak
+
+# Archivos compilados de Java
+*.class

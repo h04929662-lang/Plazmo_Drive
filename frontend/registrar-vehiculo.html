@@ -15,11 +15,12 @@
 <div class="contenedor">
     <h2>Nuevo Vehículo</h2>
 
-    <input type="text" id="marca" placeholder="Marca">
-    <input type="text" id="modelo" placeholder="Modelo">
-    <input type="text" id="placa" placeholder="Placa">
-    <input type="text" id="color" placeholder="Color">
-    <input type="text" id="tipo" placeholder="Tipo de Vehículo (Carro, Moto, etc.)">
+    <input type="text" id="marca" placeholder="Marca" maxlength="255" required>
+    <input type="text" id="modelo" placeholder="Modelo" maxlength="255" required>
+    <input type="text" id="placa" placeholder="Placa" maxlength="255" required>
+    <input type="text" id="color" placeholder="Color" maxlength="255">
+    <input type="text" id="tipo" placeholder="Tipo de Vehículo (Carro, Moto, etc.)" maxlength="255">
+    <input type="number" id="anio" placeholder="Año (opcional)" min="1900" max="2100">
     <select id="estado">
         <option value="DISPONIBLE">Disponible</option>
         <option value="ALQUILADO">Alquilado</option>
@@ -42,11 +43,22 @@ async function registrar() {
         placa: document.getElementById("placa").value.trim(),
         color: document.getElementById("color").value.trim(),
         tipo: document.getElementById("tipo").value.trim(),
+        anio: document.getElementById("anio").value
+            ? Number(document.getElementById("anio").value)
+            : null,
         estado: document.getElementById("estado").value
     };
 
     if (!v.marca || !v.modelo || !v.placa) {
         mensaje.textContent = "Marca, modelo y placa son obligatorios.";
+        return;
+    }
+    if (v.anio !== null && (v.anio < 1900 || v.anio > 2100)) {
+        mensaje.textContent = "El año debe estar entre 1900 y 2100.";
+        return;
+    }
+    if ([v.marca, v.modelo, v.placa, v.color, v.tipo].some(valor => valor.length > 255)) {
+        mensaje.textContent = "Los campos superan la longitud máxima permitida.";
         return;
     }
 

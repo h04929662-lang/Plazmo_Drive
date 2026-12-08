@@ -113,19 +113,19 @@
 
             <div class="formulario">
                 <label>Placa
-                    <input type="text" name="placa" required maxlength="10">
+                    <input type="text" name="placa" required maxlength="255">
                 </label>
 
                 <label>Marca
-                    <input type="text" name="marca" required maxlength="60">
+                    <input type="text" name="marca" required maxlength="255">
                 </label>
 
                 <label>Modelo
-                    <input type="text" name="modelo" required maxlength="60">
+                    <input type="text" name="modelo" required maxlength="255">
                 </label>
 
                 <label>Color
-                    <input type="text" name="color" maxlength="40">
+                    <input type="text" name="color" maxlength="255">
                 </label>
 
                 <label>Tipo
